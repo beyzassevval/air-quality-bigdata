@@ -1,0 +1,105 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: air_quality_alerts
+    folder: Air Quality
+    interval: 10s
+    rules:
+      - uid: pm25-critical-alert
+        title: Kritik PM2.5 Kirlilik Alarmı (>150 µg/m³)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: influxdb
+            model:
+              refId: A
+              query: |
+                from(bucket: "air_quality")
+                  |> range(start: -3m)
+                  |> filter(fn: (r) => r._measurement == "station_metrics")
+                  |> filter(fn: (r) => r._field == "pm25")
+                  |> group(columns: ["station"])
+                  |> keep(columns: ["_time", "_value", "station"])
+          - refId: B
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: mean
+          - refId: C
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [150]
+                    type: gt
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "{{ $labels.station }} istasyonunda kritik PM2.5 seviyesi (>150 µg/m³)!"
+        labels:
+          severity: critical
+
+      - uid: pm25-predicted-early-warning
+        title: MLlib Erken Uyarı - Yüksek Kirlilik Tahmini (>150 µg/m³)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: influxdb
+            model:
+              refId: A
+              query: |
+                from(bucket: "air_quality")
+                  |> range(start: -3m)
+                  |> filter(fn: (r) => r._measurement == "station_metrics")
+                  |> filter(fn: (r) => r._field == "predicted_pm25")
+                  |> group(columns: ["station"])
+                  |> keep(columns: ["_time", "_value", "station"])
+          - refId: B
+            relativeTimeRange:
+              from: 180
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: mean
+          - refId: C
+            relativeTimeRange: 
+              from: 180
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params: [150]
+                    type: gt
+        noDataState: OK
+        execErrState: OK
+        for: 0s
+        annotations:
+          summary: "{{ $labels.station }} için MLlib modeli yüksek kirlilik (>150 µg/m³) tahmin etti!"
+        labels:
+          severity: warning
