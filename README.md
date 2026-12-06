@@ -6,7 +6,7 @@ Beijing Multi-Site Air Quality veri setinin test dönemi (2016-03-01 – 2017-02
 
 ```
 data/raw (12 CSV)
-      │  prepare_data.py
+      │  download_data.py → prepare_data.py
       ▼
 data/processed/test_stream.csv
       │  kafka_producer.py  (1 tick = 1 orijinal saat = 12 mesaj, key=station)
@@ -59,14 +59,17 @@ pip install -r producer/requirements.txt
 
 ## 4. Veri hazırlığı
 
-1. UCI'den **"Beijing Multi-Site Air Quality"** veri setini indirin (<https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data>).
-2. Zip içindeki `PRSA2017_Data_20130301-20170228.zip`'i açın ve 12 adet `PRSA_Data_<İstasyon>_20130301-20170228.csv` dosyasını `data/raw/` klasörüne koyun.
-3. Çalıştırın:
+Veri seti (UCI **"Beijing Multi-Site Air Quality"**, CC BY 4.0, ~8 MB) repoda yoktur; herkes kendi bilgisayarında indirir. Tek komutla:
 
 ```bash
 cd producer
+python download_data.py      # UCI'den indirir, 12 CSV'yi data/raw/'a koyar (varsa atlar; --force ile yeniden)
 python prepare_data.py --raw-dir ../data/raw --out-dir ../data/processed --sample-out ../data/sample/sample.jsonl
 ```
+
+`prepare_data.py` her makinede aynı çıktıyı üretir, bu yüzden işlenmiş dosyaların ekip içinde ayrıca paylaşılmasına gerek yoktur.
+
+Elle indirmek isterseniz: <https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data> → zip içindeki `PRSA2017_Data_20130301-20170228.zip`'i açın → 12 adet `PRSA_Data_<İstasyon>_20130301-20170228.csv` dosyasını `data/raw/`'a koyun.
 
 Çıktılar:
 
