@@ -170,37 +170,50 @@ python -m pytest -q
 | Spark (Rol 3) | Paket: `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.x` — `x` kurulu PySpark sürümüyle **birebir aynı** olmalı (ör. PySpark 3.5.3 → `...:3.5.3`) |
 | Örnek veri (Rol 4) | `data/sample/sample.jsonl` (60 mesaj, en az bir `null`, en az bir `pm25 > 150`) |
 
-### Grafana provisioning (Rol 4)
+### Grafana Görselleştirme ve Uyarı Sistemi (Rol 4)
 
-Compose şu klasörleri Grafana'ya salt okunur bağlar; içine dosya koyup `docker compose restart grafana` demek yeterli:
+Grafana veri kaynağı, ana pano ve alarm kuralları provisioning ile otomatik yüklenir; ek manuel ayar gerekmez.
 
-| Repo klasörü | Konteynerde | İçerik |
-|---|---|---|
-| `grafana/provisioning/datasources/` | `/etc/grafana/provisioning/datasources` | datasource YAML |
-| `grafana/provisioning/dashboards/` | `/etc/grafana/provisioning/dashboards` | dashboard provider YAML (`path: /var/lib/grafana/dashboards`) |
-| `grafana/provisioning/alerting/` | `/etc/grafana/provisioning/alerting` | alarm kuralları / contact point YAML |
-| `grafana/dashboards/` | `/var/lib/grafana/dashboards` | dashboard JSON dosyaları |
+#### Eklenen Dosyalar
 
-Grafana konteynerine `INFLUX_ORG`, `INFLUX_BUCKET`, `INFLUX_TOKEN` ortam değişkenleri `.env`'den geçirilir. Provisioning dosyalarında token'ı **açık yazmayın**, `$INFLUX_TOKEN` kullanın. InfluxDB adresi konteyner içinden `http://influxdb:8086`'dır (`localhost` değil). Örnek datasource:
+| Dosya | Açıklama |
+|---|---|
+| `grafana/provisioning/datasources/influxdb.yml` | InfluxDB 2.7 (Flux) bağlantısı (`http://influxdb:8086`, `uid: influxdb`). Org, bucket ve token `.env` ortam değişkenlerinden (`$INFLUX_ORG`, `$INFLUX_BUCKET`, `$INFLUX_TOKEN`) okunur. |
+| `grafana/provisioning/dashboards/dashboards.yml` | `Air Quality` klasörüne `/var/lib/grafana/dashboards` altındaki JSON panoları otomatik yükler (`allowUiUpdates: true`). |
+| `grafana/dashboards/air_quality_dashboard.json` | 6 panelli canlı izleme panosu (`IoT Hava Kalitesi - Canlı İzleme ve Uyarı Panosu`, 5 sn otomatik yenileme, çoklu istasyon filtresi). |
+| `grafana/provisioning/alerting/alerts.yml` | 10 sn değerlendirme aralıklı 2 adet kritik kirlilik alarm kuralı. |
+| `grafana/dummy_writer.py` | Spark akışı hazır olmadan `data/sample/sample.jsonl` verisiyle InfluxDB ve Grafana'yı test etmek için geliştirme amaçlı sahte veri yazıcısı. |
 
-```yaml
-apiVersion: 1
-datasources:
-  - name: InfluxDB
-    type: influxdb
-    uid: influxdb
-    access: proxy
-    url: http://influxdb:8086
-    isDefault: true
-    jsonData:
-      version: Flux
-      organization: $INFLUX_ORG
-      defaultBucket: $INFLUX_BUCKET
-    secureJsonData:
-      token: $INFLUX_TOKEN
+#### InfluxDB Veri Sözleşmesi (Rol 3 → Rol 4)
+
+Panolar ve alarmlar `air_quality` bucket'ındaki **`station_metrics`** measurement'ını okur:
+
+* **Tags:** `station` (12 Pekin istasyonu), `alert_level` (`Good`, `Moderate`, `Unhealthy_Sensitive`, `Unhealthy`, `Very_Unhealthy`, `Hazardous`)
+* **Fields:** `lat`, `lon` *(harita için zorunlu)*, `pm25`, `predicted_pm25`, `pm10`, `no2`, `so2`, `co`, `o3`, `temp`, `pres`, `dewp`, `rain`, `wspm` (float), `year`, `month`, `day`, `hour` (int)
+* Null gelen sensör alanları InfluxDB'ye yazılırken atlanır; zaman serisi panolarında çizgi kopmasını önlemek için `spanNulls: true` aktiftir.
+
+#### Pano İçeriği (`http://localhost:3000` → Dashboards → Air Quality)
+
+1. **Pekin Hava Kalitesi Haritası (Geomap — OpenStreetMap):** 12 istasyonun konumunu anlık PM2.5 eşik renklerine göre gösterir.
+2. **Gerçek vs. Tahmin PM2.5 (Time Series):** Sensör ölçümü (`pm25`) ile MLlib regresyon tahminini (`predicted_pm25`) karşılaştırır.
+3. **Ortalama Kirletici Göstergeleri (Stat):** Gerçek PM2.5, Tahmin PM2.5, PM10 ve NO₂ son değerlerini AQI renk eşikleriyle gösterir.
+4. **Meteoroloji ve Kirlilik İlişkisi (Time Series):** PM2.5 ile rüzgar hızı (`wspm`) ve sıcaklık (`temp`) değişimini çift Y ekseninde izler.
+5. **İstasyon Bazlı Güncel Durum Tablosu (Table):** İstasyonların son değerlerini, renkli `alert_level` etiketini ve simüle edilen tarihi (`year/month/day/hour`) listeler.
+6. **Aktif Kirlilik Alarmları (Alert List):** Tetiklenen uyarıları anlık olarak gösterir.
+
+#### Alarm Kuralları
+
+* **Kritik PM2.5 Kirlilik Alarmı (`pm25-critical-alert`):** Son 3 dakikalık istasyon ortalaması `pm25 > 150 µg/m³` olduğunda tetiklenir (`severity: critical`).
+* **MLlib Erken Uyarı (`pm25-predicted-early-warning`):** Son 3 dakikalık istasyon ortalaması `predicted_pm25 > 150 µg/m³` olduğunda tetiklenir (`severity: warning`).
+* Her iki kuralda da veri akışı durduğunda veya alan null geldiğinde sahte hata üretmemesi için `noDataState: OK` ve `execErrState: OK` ayarlanmıştır.
+
+#### Test Etme (Spark Akışı Olmadan)
+
+```bash
+pip install influxdb-client
+python grafana/dummy_writer.py
 ```
-
-> `.gitkeep` dosyaları için Grafana "invalid suffix" uyarısı basar, zararsızdır.
+Script `data/sample/sample.jsonl` dosyasındaki 12 istasyonu 2 saniyelik tick'ler halinde InfluxDB'ye yazar.
 
 Spark'ta okuma örneği:
 
