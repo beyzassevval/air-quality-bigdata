@@ -1,0 +1,24 @@
+# Gizli bilgiler
+docker/.env
+
+# Veri (ham ve islenmis veri repoya girmez; data/sample girer)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# ML ciktilari
+ml/models/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
