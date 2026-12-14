@@ -96,7 +96,7 @@ PM2.5 parçacıkları PM10'un alt kümesidir ve aynı saatte ölçülür (korela
 | dewp | 0,034 | 0,086 |
 | so2 | 0,029 | 0,076 |
 | o3 | 0,018 | 0,029 |
-| Zaman özellikleri (toplam 9) | 0,043 | 0,076 |
+| Zaman özellikleri (toplam 9) | 0,043 | 0,086 |
 
 ![Özellik önemleri](../ml/reports/figures/13_ozellik_onemi.png)
 
