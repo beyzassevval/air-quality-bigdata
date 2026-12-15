@@ -22,3 +22,4 @@ ml/models/
 .vscode/
 .DS_Store
 Thumbs.db
+streaming/checkpoints/
