@@ -1,10 +1,15 @@
 {
   "uid": "air-quality-live",
   "title": "IoT Hava Kalitesi - Canlı İzleme ve Uyarı Panosu",
-  "tags": ["iot", "air-quality", "bigdata", "beijing"],
+  "tags": [
+    "iot",
+    "air-quality",
+    "bigdata",
+    "beijing"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "5s",
   "editable": true,
   "time": {
@@ -17,12 +22,23 @@
         "name": "station",
         "label": "İstasyon",
         "type": "query",
-        "datasource": { "type": "influxdb", "uid": "influxdb" },
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
         "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"air_quality\", tag: \"station\")",
         "refresh": 2,
         "multi": true,
         "includeAll": true,
-        "current": { "selected": true, "text": ["All"], "value": ["$__all"] }
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
       }
     ]
   },
@@ -31,8 +47,16 @@
       "id": 1,
       "type": "geomap",
       "title": "1. Pekin Hava Kalitesi Haritası (Anlık PM2.5)",
-      "gridPos": { "h": 11, "w": 12, "x": 0, "y": 0 },
-      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
       "targets": [
         {
           "refId": "A",
@@ -40,22 +64,50 @@
         }
       ],
       "options": {
-        "view": { "id": "coords", "lat": 40.05, "lon": 116.4, "zoom": 9.2 },
-        "basemap": { "type": "osm-standard" },
-        "controls": { "showZoom": true, "showAttribution": true, "mouseWheelZoom": true },
-        "tooltip": { "mode": "details" },
+        "view": {
+          "id": "coords",
+          "lat": 40.08,
+          "lon": 116.4,
+          "zoom": 9
+        },
+        "basemap": {
+          "type": "osm-standard"
+        },
+        "controls": {
+          "showZoom": true,
+          "showAttribution": true,
+          "mouseWheelZoom": true
+        },
+        "tooltip": {
+          "mode": "details"
+        },
         "layers": [
           {
             "type": "markers",
             "name": "İstasyonlar",
-            "location": { "mode": "coords", "latitude": "lat", "longitude": "lon" },
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
             "config": {
               "showLegend": true,
               "style": {
-                "size": { "field": "predicted_pm25", "fixed": 10, "min": 8, "max": 22 },
-                "color": { "field": "predicted_pm25", "fixed": "dark-green" },
-                "opacity": 0.9,
-                "symbol": { "fixed": "img/icons/marker/circle.svg", "mode": "fixed" }
+                "size": {
+                  "field": "predicted_pm25",
+                  "fixed": 8,
+                  "min": 6,
+                  "max": 14
+                },
+                "color": {
+                  "field": "predicted_pm25",
+                  "fixed": "dark-green"
+                },
+                "opacity": 0.88,
+                "symbol": {
+                  "fixed": "img/icons/marker/circle.svg",
+                  "mode": "fixed"
+                }
               }
             }
           }
@@ -64,15 +116,32 @@
       "fieldConfig": {
         "defaults": {
           "unit": "µg/m³",
-          "color": { "mode": "thresholds" },
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 35 },
-              { "color": "orange", "value": 75 },
-              { "color": "red", "value": 150 },
-              { "color": "purple", "value": 250 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 35
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 150
+              },
+              {
+                "color": "purple",
+                "value": 250
+              }
             ]
           }
         }
@@ -82,8 +151,16 @@
       "id": 2,
       "type": "timeseries",
       "title": "2. Gerçek vs. Tahmin PM2.5 (MLlib Regresyon)",
-      "gridPos": { "h": 11, "w": 12, "x": 12, "y": 0 },
-      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
       "targets": [
         {
           "refId": "A",
@@ -103,18 +180,51 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "predicted_pm25" },
+            "matcher": {
+              "id": "byName",
+              "options": "predicted_pm25"
+            },
             "properties": [
-              { "id": "displayName", "value": "Tahmin PM2.5 (MLlib)" },
-              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [8, 4] } },
-              { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }
+              {
+                "id": "displayName",
+                "value": "Tahmin PM2.5 (MLlib)"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "pm25" },
+            "matcher": {
+              "id": "byName",
+              "options": "pm25"
+            },
             "properties": [
-              { "id": "displayName", "value": "Gerçek PM2.5" },
-              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }
+              {
+                "id": "displayName",
+                "value": "Gerçek PM2.5"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
             ]
           }
         ]
@@ -124,8 +234,16 @@
       "id": 3,
       "type": "stat",
       "title": "3. Ortalama Kirletici Göstergeleri (Son Değerler)",
-      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 11 },
-      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 11
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
       "targets": [
         {
           "refId": "A",
@@ -133,30 +251,30 @@
         }
       ],
       "transformations": [
-    {
-      "id": "organize",
-      "options": {
-        "indexByName": {
-          "station": 0,
-          "alert_level": 1,
-          "pm25": 2,
-          "predicted_pm25": 3,
-          "pm10": 4,
-          "no2": 5,
-          "year": 6,
-          "month": 7,
-          "day": 8,
-          "hour": 9
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "pm25": 0,
+              "predicted_pm25": 1,
+              "pm10": 2,
+              "no2": 3
+            }
+          }
         }
-      }
-    }
-  ],
+      ],
       "options": {
         "colorMode": "background",
         "graphMode": "none",
         "orientation": "vertical",
         "textMode": "value_and_name",
-        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -165,19 +283,78 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 35 },
-              { "color": "orange", "value": 75 },
-              { "color": "red", "value": 150 },
-              { "color": "purple", "value": 250 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 35
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 150
+              },
+              {
+                "color": "purple",
+                "value": 250
+              }
             ]
           }
         },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "pm25" }, "properties": [{ "id": "displayName", "value": "Gerçek PM2.5" }] },
-          { "matcher": { "id": "byName", "options": "predicted_pm25" }, "properties": [{ "id": "displayName", "value": "Tahmin PM2.5" }] },
-          { "matcher": { "id": "byName", "options": "pm10" }, "properties": [{ "id": "displayName", "value": "PM10" }] },
-          { "matcher": { "id": "byName", "options": "no2" }, "properties": [{ "id": "displayName", "value": "NO₂" }] }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pm25"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Gerçek PM2.5"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "predicted_pm25"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tahmin PM2.5"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pm10"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PM10"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "no2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NO₂"
+              }
+            ]
+          }
         ]
       }
     },
@@ -185,8 +362,16 @@
       "id": 4,
       "type": "timeseries",
       "title": "4. Meteoroloji ve Kirlilik İlişkisi (PM2.5 vs Rüzgar & Sıcaklık)",
-      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 11 },
-      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 11
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
       "targets": [
         {
           "refId": "A",
@@ -195,28 +380,58 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "custom": { "spanNulls": true, "lineWidth": 2 }
+          "custom": {
+            "spanNulls": true,
+            "lineWidth": 2
+          }
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "pm25" },
+            "matcher": {
+              "id": "byName",
+              "options": "pm25"
+            },
             "properties": [
-              { "id": "displayName", "value": "PM2.5 (µg/m³)" },
-              { "id": "custom.axisPlacement", "value": "left" }
+              {
+                "id": "displayName",
+                "value": "PM2.5 (µg/m³)"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "wspm" },
+            "matcher": {
+              "id": "byName",
+              "options": "wspm"
+            },
             "properties": [
-              { "id": "displayName", "value": "Rüzgar Hızı (m/s)" },
-              { "id": "custom.axisPlacement", "value": "right" }
+              {
+                "id": "displayName",
+                "value": "Rüzgar Hızı (m/s)"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "temp" },
+            "matcher": {
+              "id": "byName",
+              "options": "temp"
+            },
             "properties": [
-              { "id": "displayName", "value": "Sıcaklık (°C)" },
-              { "id": "custom.axisPlacement", "value": "right" }
+              {
+                "id": "displayName",
+                "value": "Sıcaklık (°C)"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
             ]
           }
         ]
@@ -226,12 +441,39 @@
       "id": 5,
       "type": "table",
       "title": "5. İstasyon Bazlı Güncel Durum ve Simüle Edilen Tarih",
-      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 17 },
-      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 17
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
       "targets": [
         {
           "refId": "A",
-          "query": "data = from(bucket: \"air_quality\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"station_metrics\")\n  |> filter(fn: (r) => r.station =~ /^${station:regex}$/)\n\nfields = data\n  |> filter(fn: (r) => r._field == \"pm25\" or r._field == \"predicted_pm25\" or r._field == \"pm10\" or r._field == \"no2\" or r._field == \"year\" or r._field == \"month\" or r._field == \"day\" or r._field == \"hour\")\n  |> group(columns: [\"station\", \"_field\"])\n  |> last()\n  |> toFloat()\n  |> drop(columns: [\"alert_level\", \"_start\", \"_stop\", \"_measurement\", \"_time\"])\n  |> group()\n  |> pivot(rowKey: [\"station\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n\nalerts = data\n  |> filter(fn: (r) => r._field == \"predicted_pm25\")\n  |> group(columns: [\"station\"])\n  |> last()\n  |> keep(columns: [\"station\", \"alert_level\"])\n  |> group()\n\njoin(tables: {f: fields, a: alerts}, on: [\"station\"])\n  |> keep(columns: [\"station\", \"alert_level\", \"pm25\", \"predicted_pm25\", \"pm10\", \"no2\", \"year\", \"month\", \"day\", \"hour\"])"
+          "query": "import \"influxdata/influxdb/schema\"\n\nfrom(bucket: \"air_quality\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"station_metrics\")\n  |> filter(fn: (r) => r.station =~ /^${station:regex}$/)\n  |> filter(fn: (r) => r._field == \"pm25\" or r._field == \"predicted_pm25\" or r._field == \"pm10\" or r._field == \"no2\" or r._field == \"year\" or r._field == \"month\" or r._field == \"day\" or r._field == \"hour\")\n  |> schema.fieldsAsCols()\n  |> group(columns: [\"station\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 1)\n  |> group()\n  |> keep(columns: [\"station\", \"alert_level\", \"pm25\", \"predicted_pm25\", \"pm10\", \"no2\", \"year\", \"month\", \"day\", \"hour\"])\n  |> sort(columns: [\"station\"])"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "station": 0,
+              "alert_level": 1,
+              "pm25": 2,
+              "predicted_pm25": 3,
+              "pm10": 4,
+              "no2": 5,
+              "year": 6,
+              "month": 7,
+              "day": 8,
+              "hour": 9
+            }
+          }
         }
       ],
       "fieldConfig": {
@@ -239,38 +481,222 @@
           "decimals": 1
         },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "station" }, "properties": [{ "id": "displayName", "value": "İstasyon" }] },
           {
-            "matcher": { "id": "byName", "options": "alert_level" },
+            "matcher": {
+              "id": "byName",
+              "options": "station"
+            },
             "properties": [
-              { "id": "displayName", "value": "Uyarı Seviyesi" },
-              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "displayName",
+                "value": "İstasyon"
+              },
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "alert_level"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uyarı Seviyesi"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
               {
                 "id": "mappings",
                 "value": [
                   {
                     "type": "value",
                     "options": {
-                      "Good": { "color": "green", "text": "İyi (Good)" },
-                      "Moderate": { "color": "yellow", "text": "Orta (Moderate)" },
-                      "Unhealthy_Sensitive": { "color": "orange", "text": "Hassas (Sensitive)" },
-                      "Unhealthy": { "color": "red", "text": "Sağlıksız (Unhealthy)" },
-                      "Very_Unhealthy": { "color": "dark-red", "text": "Çok Sağlıksız" },
-                      "Hazardous": { "color": "purple", "text": "Tehlikeli (Hazardous)" }
+                      "Good": {
+                        "color": "green",
+                        "text": "İyi (Good)"
+                      },
+                      "Moderate": {
+                        "color": "yellow",
+                        "text": "Orta (Moderate)"
+                      },
+                      "Unhealthy_Sensitive": {
+                        "color": "orange",
+                        "text": "Hassas (Sensitive)"
+                      },
+                      "Unhealthy": {
+                        "color": "red",
+                        "text": "Sağlıksız (Unhealthy)"
+                      },
+                      "Very_Unhealthy": {
+                        "color": "dark-red",
+                        "text": "Çok Sağlıksız"
+                      },
+                      "Hazardous": {
+                        "color": "purple",
+                        "text": "Tehlikeli (Hazardous)"
+                      }
                     }
                   }
                 ]
               }
             ]
           },
-          { "matcher": { "id": "byName", "options": "pm25" }, "properties": [{ "id": "displayName", "value": "PM2.5" }] },
-          { "matcher": { "id": "byName", "options": "predicted_pm25" }, "properties": [{ "id": "displayName", "value": "Tahmin PM2.5" }] },
-          { "matcher": { "id": "byName", "options": "pm10" }, "properties": [{ "id": "displayName", "value": "PM10" }] },
-          { "matcher": { "id": "byName", "options": "no2" }, "properties": [{ "id": "displayName", "value": "NO₂" }] },
-          { "matcher": { "id": "byName", "options": "year" }, "properties": [{ "id": "displayName", "value": "Yıl" }, { "id": "decimals", "value": 0 }] },
-          { "matcher": { "id": "byName", "options": "month" }, "properties": [{ "id": "displayName", "value": "Ay" }, { "id": "decimals", "value": 0 }] },
-          { "matcher": { "id": "byName", "options": "day" }, "properties": [{ "id": "displayName", "value": "Gün" }, { "id": "decimals", "value": 0 }] },
-          { "matcher": { "id": "byName", "options": "hour" }, "properties": [{ "id": "displayName", "value": "Saat" }, { "id": "decimals", "value": 0 }] }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pm25"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PM2.5"
+              },
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "predicted_pm25"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tahmin PM2.5"
+              },
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pm10"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PM10"
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "no2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NO₂"
+              },
+              {
+                "id": "custom.width",
+                "value": 65
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "year"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Yıl"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 58
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "month"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ay"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 48
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "day"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Gün"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 50
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hour"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Saat"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 52
+              }
+            ]
+          }
         ]
       }
     },
@@ -278,7 +704,12 @@
       "id": 6,
       "type": "alertlist",
       "title": "6. Aktif Kirlilik Alarmları",
-      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 17 },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
       "options": {
         "alertInstanceLabelFilter": "",
         "alertName": "",
